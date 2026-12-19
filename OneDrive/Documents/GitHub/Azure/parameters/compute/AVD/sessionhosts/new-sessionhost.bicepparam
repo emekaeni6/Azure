@@ -1,0 +1,17 @@
+using '../../../../modules/compute/AVD/sessionhosts/new-sessionhost.bicep'
+param vmName = ''
+param location = 'eastus'
+param hostPoolName = ''
+param hostPoolResourceGroup = ''
+param adminUsername = ''
+param adminPassword = ''
+param domainJoinUsername = ''
+param domainJoinPassword = ''
+param domainName = ''
+param ouPath = 'OU=FSLogix, OU=AVD, OU=Servers, DC=juicecrew, DC=com' //Example
+param vnetName = ''
+param subnetName = ''
+param vnetResourceGroup = ''
+param vmSize = 'Standard_D4s_v3'
+param imageId = '' // Use Golden Image ID
+param registrationToken = ''
