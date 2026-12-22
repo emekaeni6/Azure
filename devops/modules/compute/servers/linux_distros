@@ -1,0 +1,42 @@
+Supported Linux Images
+Ubuntu 22.04 LTS
+param imagePublisher = 'Canonical'
+param imageOffer = '0001-com-ubuntu-server-jammy'
+param imageSku = '22_04-lts-gen2'
+param imageVersion = 'latest'
+⸻
+Ubuntu 24.04 LTS
+param imagePublisher = 'Canonical'
+param imageOffer = 'ubuntu-24_04-lts'
+param imageSku = 'server'
+param imageVersion = 'latest'
+⸻
+Red Hat Enterprise Linux 9
+param imagePublisher = 'RedHat'
+param imageOffer = 'RHEL'
+param imageSku = '9-lvm-gen2'
+param imageVersion = 'latest'
+⸻
+Rocky Linux 9
+param imagePublisher = 'resf'
+param imageOffer = 'rockylinux-x86_64'
+param imageSku = '9-base'
+param imageVersion = 'latest'
+⸻
+AlmaLinux 9
+param imagePublisher = 'almalinux'
+param imageOffer = 'almalinux-x86_64'
+param imageSku = '9-gen2'
+param imageVersion = 'latest'
+⸻
+Oracle Linux 9
+param imagePublisher = 'Oracle'
+param imageOffer = 'Oracle-Linux'
+param imageSku = 'ol9-lvm-gen2'
+param imageVersion = 'latest'
+⸻
+Debian 12
+param imagePublisher = 'Debian'
+param imageOffer = 'debian-12'
+param imageSku = '12'
+param imageVersion = 'latest' 
