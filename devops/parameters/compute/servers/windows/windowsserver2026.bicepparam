@@ -1,0 +1,15 @@
+using '../../../../modules/compute/servers/windows/windowsserver2026.bicep'
+
+param vmName = 'YOUR-VM-NAME'
+param adminUsername = 'YOUR-ADMIN-USERNAME'
+param adminPassword = 'YOUR-ADMIN-PASSWORD'
+param domainJoinUsername = 'YOUR-DOMAIN-JOIN-USERNAME'
+param domainJoinPassword = 'YOUR-DOMAIN-JOIN-PASSWORD'
+param domainName = 'YOUR-DOMAIN-NAME'
+param ouPath = 'YOUR-OU-PATH'
+param location = 'YOUR-LOCATION'
+param vnetName = 'YOUR-VNET-NAME'
+param subnetName = 'YOUR-SUBNET-NAME'
+param vnetResourceGroup = 'YOUR-VNET-RESOURCE-GROUP'
+param vmSize = 'YOUR-VM-SIZE'
+param osDiskSizeGB = 250
