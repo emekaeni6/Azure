@@ -1,0 +1,63 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  subscriptionId: 'YOUR-SUBSCRIPTION-ID'
+  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+  resourceGroupName: 'YOUR-VM-RESOURCE-GROUP'
+  keyVaultName: 'YOUR-KEYVAULT-NAME'
+  keyVaultResourceGroup: 'YOUR-KEYVAULT-RESOURCE-GROUP'
+
+steps:
+
+# Validate Bicep
+- task: AzureCLI@2
+  displayName: 'Validate Bicep'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az bicep build --file modules/compute/servers/windows/windowsserver2026.bicep
+
+# Deploy Windows Server
+- task: AzureCLI@2
+  displayName: 'Deploy Windows Server'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+      set +x
+
+      az account set --subscription "$SUBSCRIPTION_ID"
+
+      ADMIN_PASSWORD=$(az keyvault secret show \
+        --vault-name "$KEYVAULT_NAME" \
+        --name "AVD-Admin-Password" \
+        --query value -o tsv)
+
+      DOMAIN_PASSWORD=$(az keyvault secret show \
+        --vault-name "$KEYVAULT_NAME" \
+        --name "AVD-DomainJoin-Password" \
+        --query value -o tsv)
+
+      az deployment group create \
+        --resource-group "$RESOURCE_GROUP_NAME" \
+        --template-file modules/compute/servers/windows/windowsserver2026.bicep \
+        --parameters parameters/compute/servers/windows/windowsserver2026.bicepparam \
+        --parameters \
+          adminPassword="$ADMIN_PASSWORD" \
+          domainJoinPassword="$DOMAIN_PASSWORD"
+
+      echo "Windows Server deployment complete."
+
+  env:
+    SUBSCRIPTION_ID: $(subscriptionId)
+    RESOURCE_GROUP_NAME: $(resourceGroupName)
+    KEYVAULT_NAME: $(keyVaultName)
