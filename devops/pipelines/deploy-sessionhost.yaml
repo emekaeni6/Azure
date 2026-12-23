@@ -1,0 +1,61 @@
+trigger:
+  - main
+pool:
+  vmImage: ubuntu-latest
+variables:
+  subscriptionId: 'YOUR-SUBSCRIPTION-ID'
+  keyVaultName: 'YOUR-KEYVAULT-NAME'
+  resourceGroupName: 'YOUR-RESOURCE-GROUP'
+  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+
+steps:
+# Validate Bicep templates
+- task: AzureCLI@2
+  displayName: 'Validate Bicep'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+      az bicep build --file modules/compute/AVD/sessionhosts/sessionhost.bicep
+      echo "Bicep validation successful."
+
+# Retrieve credentials from Key Vault
+- task: AzureKeyVault@2
+  displayName: 'Retrieve AVD Credentials'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    KeyVaultName: '$(keyVaultName)'
+    SecretsFilter: 'AVD-Admin-Username,AVD-Admin-Password,AVD-DomainJoin-Username,AVD-DomainJoin-Password'
+    RunAsPreJob: false
+
+# Deploy Session Host
+- task: AzureCLI@2
+  displayName: 'Deploy AVD Session Host'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+      az account set --subscription "$SUBSCRIPTION_ID"
+      az deployment group create \
+        --resource-group "$RESOURCE_GROUP" \
+        --template-file modules/compute/AVD/sessionhosts/sessionhost.bicep \
+        --parameters @parameters/compute/AVD/sessionhosts/sessionhost.bicepparam \
+        --parameters \
+          adminUsername="$ADMIN_USERNAME" \
+          adminPassword="$ADMIN_PASSWORD" \
+          domainJoinUsername="$DOMAIN_USERNAME" \
+          domainJoinPassword="$DOMAIN_PASSWORD"
+
+      echo "Session host deployment complete."
+
+  env:
+    SUBSCRIPTION_ID: $(subscriptionId)
+    RESOURCE_GROUP: $(resourceGroupName)
+    ADMIN_USERNAME: $(AVD-Admin-Username)
+    ADMIN_PASSWORD: $(AVD-Admin-Password)
+    DOMAIN_USERNAME: $(AVD-DomainJoin-Username)
+    DOMAIN_PASSWORD: $(AVD-DomainJoin-Password)

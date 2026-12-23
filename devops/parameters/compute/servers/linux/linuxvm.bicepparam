@@ -1,4 +1,5 @@
 using '../../../../modules/compute/servers/linux/linuxvm.bicep'
+
 param vmName = 'YOUR-VM-NAME'
 param adminUsername = 'YOUR-ADMIN-USERNAME'
 param location = 'YOUR-LOCATION'
