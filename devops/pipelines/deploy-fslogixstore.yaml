@@ -1,0 +1,51 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  subscriptionId: 'YOUR-SUBSCRIPTION-ID'
+  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+  resourceGroupName: 'YOUR-STORAGE-RESOURCE-GROUP'
+
+steps:
+
+# Validate Bicep
+- task: AzureCLI@2
+  displayName: 'Validate FSLogix Bicep'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az bicep build \
+        --file modules/storage/fslogix/fslogix-storage.bicep
+
+      echo "FSLogix Bicep validation successful."
+
+# Deploy FSLogix Storage Account
+- task: AzureCLI@2
+  displayName: 'Deploy FSLogix Storage'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az account set --subscription "$SUBSCRIPTION_ID"
+
+      az deployment group create \
+        --resource-group "$RESOURCE_GROUP_NAME" \
+        --template-file modules/storage/fslogix/fslogix-storage.bicep \
+        --parameters parameters/storage/fslogix/fslogix-storage.bicepparam
+
+      echo "FSLogix storage deployment complete."
+
+  env:
+    SUBSCRIPTION_ID: $(subscriptionId)
+    RESOURCE_GROUP_NAME: $(resourceGroupName)

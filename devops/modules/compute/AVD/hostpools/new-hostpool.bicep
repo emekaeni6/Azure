@@ -1,7 +1,14 @@
+
 param hostPoolName string
 param location string
-param loadBalancerType string
-param maxSessionLimit int
+
+@allowed([
+  'BreadthFirst'
+  'DepthFirst'
+])
+param loadBalancerType string = 'BreadthFirst'
+
+param maxSessionLimit int = 10
 param validationEnvironment bool = false
 param friendlyName string
 
@@ -18,3 +25,6 @@ resource hostPool 'Microsoft.DesktopVirtualization/hostPools@2024-04-03' = {
     friendlyName: friendlyName
   }
 }
+
+output hostPoolId string = hostPool.id
+output hostPoolName string = hostPool.name
