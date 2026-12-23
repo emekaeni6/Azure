@@ -4,8 +4,8 @@ Connect-AzAccount -Identity -AccountId $resourceID
 Set-AzContext -Subscription ""
 
 $vmList = @(
-    @(Name = ''; ResourceGroup = '')
-    @(Name = ''; ResourceGroup = '')
+    @(Name = 'YOUR-VM-NAME'; ResourceGroup = 'YOUR-RESOURCE-GROUP')
+    @(Name = 'YOUR-VM-NAME-2'; ResourceGroup = 'YOUR-RESOURCE-GROUP-2')
     #Add more VMs as needed
 )
 
