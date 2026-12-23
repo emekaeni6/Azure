@@ -1,0 +1,51 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  subscriptionId: 'YOUR-SUBSCRIPTION-ID'
+  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+  resourceGroupName: 'YOUR-AVD-RESOURCE-GROUP'
+
+steps:
+
+# Validate Bicep
+- task: AzureCLI@2
+  displayName: 'Validate Host Pool Bicep'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az bicep build \
+        --file modules/compute/AVD/hostpools/new-hostpool.bicep
+
+      echo "Host pool Bicep validation successful."
+
+# Deploy AVD Host Pool
+- task: AzureCLI@2
+  displayName: 'Deploy AVD Host Pool'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az account set --subscription "$SUBSCRIPTION_ID"
+
+      az deployment group create \
+        --resource-group "$RESOURCE_GROUP_NAME" \
+        --template-file modules/compute/AVD/hostpools/new-hostpool.bicep \
+        --parameters parameters/compute/AVD/hostpools/new-hostpool.bicepparam
+
+      echo "AVD Host Pool deployment complete."
+
+  env:
+    SUBSCRIPTION_ID: $(subscriptionId)
+    RESOURCE_GROUP_NAME: $(resourceGroupName)
