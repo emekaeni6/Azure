@@ -1,7 +1,7 @@
-$groupname = "EmptySecurityGroup"
-$ groupid = ""
-$clientid = ""
-$tenantid = ""
+$groupname = "YOUR-GROUP-NAME"
+$ groupid = "YOUR-GROUP-ID"
+$clientid = "YOUR-CLIENT-ID"
+$tenantid = "YOUR-TENANT-ID"
 
 $cred = Get-AutomationPSCredential -Name "AzureRunAsConnection"
 
