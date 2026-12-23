@@ -1,0 +1,58 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  subscriptionId: 'YOUR-SUBSCRIPTION-ID'
+  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+  resourceGroupName: 'YOUR-VM-RESOURCE-GROUP'
+
+steps:
+
+# Validate Bicep
+- task: AzureCLI@2
+  displayName: 'Validate Linux VM Bicep'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az bicep build \
+        --file modules/compute/servers/linux/linuxvm.bicep
+
+      echo "Linux VM Bicep validation successful."
+
+# Deploy Linux VM
+- task: AzureCLI@2
+  displayName: 'Deploy Linux VM'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -e
+
+      az account set --subscription "$SUBSCRIPTION_ID"
+
+      az deployment group validate \
+        --resource-group "$RESOURCE_GROUP_NAME" \
+        --template-file modules/compute/servers/linux/linuxvm.bicep \
+        --parameters parameters/compute/servers/linux/linuxvm.bicepparam
+
+      echo "Deployment validation successful."
+
+      az deployment group create \
+        --resource-group "$RESOURCE_GROUP_NAME" \
+        --template-file modules/compute/servers/linux/linuxvm.bicep \
+        --parameters parameters/compute/servers/linux/linuxvm.bicepparam
+
+      echo "Linux VM deployment complete."
+
+  env:
+    SUBSCRIPTION_ID: $(subscriptionId)
+    RESOURCE_GROUP_NAME: $(resourceGroupName)
