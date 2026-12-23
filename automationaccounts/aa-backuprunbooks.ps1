@@ -5,9 +5,9 @@ $ErrorActionPreference = "Stop"
 # CONFIGURATION
 # ==========================================
 
-$StorageAccountName = ""
-$StorageResourceGroup = ""
-$ContainerName = ""
+$StorageAccountName = "YOUR_STORAGE_ACCOUNT_NAME"
+$StorageResourceGroup = "YOUR_STORAGE_RESOURCE_GROUP"
+$ContainerName = "YOUR_CONTAINER_NAME"
 $BackupDate = Get-Date -Format "yyyyMMdd"
 
 # Backup counters
